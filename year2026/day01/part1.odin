@@ -7,16 +7,15 @@ import "core:strings"
 
 main :: proc() {
 	contents := runner.read_input_file()
-	occs := make(map[int]int)
+	occs := make(map[string]int)
 	defer delete(occs)
 
 	max_occ := 0
-	max_val := 0
+	max_val := ""
 	res := 1
 
 	for line in strings.split_lines_iterator(&contents) {
-		id, _ := strconv.parse_int(line, 10)
-		occs[id] += 1
+		occs[line] += 1
 	}
 
 	for _ in 0 ..< 3 {
@@ -27,10 +26,9 @@ main :: proc() {
 				max_val = id
 			}
 		}
+		res *= strconv.parse_int(max_val, 10) or_else 1
 		occs[max_val] = 0
-		res *= max_val
 		max_occ = 0
-		max_val = 0
 	}
 
 	fmt.println("Result is", res)
