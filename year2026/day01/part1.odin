@@ -6,8 +6,7 @@ import "core:strconv"
 import "core:strings"
 
 main :: proc() {
-	contents := runner.read_input_file(context.temp_allocator)
-
+	contents := runner.read_input_file()
 	occs := make(map[int]int)
 	defer delete(occs)
 

@@ -26,7 +26,7 @@ run_solution :: proc(solution_file: string) -> (err: os.Error) {
 	return
 }
 
-read_input_file :: proc(allocator := context.allocator, loc := #caller_location) -> string {
+read_input_file :: proc(allocator := context.temp_allocator, loc := #caller_location) -> string {
 	input_path := strings.concatenate({os.dir(loc.file_path), "/input.txt"}, allocator)
 	defer delete(input_path, allocator)
 
