@@ -18,6 +18,7 @@ My AoC solutions starting from 2024. I may try older years at some point.
 For now I've done:
 
 - 2024 and 2025 with [Rust 1.92+](https://www.rust-lang.org/tools/install/). Check the comments in the [Rust runner](runner.rs) for more details.
+- 2026 with [Odin](https://odin-lang.org/docs/install/). Check the comments in the [Odin runner](runner.odin) for more details.
 
 ## License
 
