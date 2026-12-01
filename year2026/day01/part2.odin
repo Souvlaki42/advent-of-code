@@ -1,19 +1,12 @@
 package day01
 
+import runner "../../"
 import "core:fmt"
-import "core:os"
 import "core:strconv"
 import "core:strings"
 
 main :: proc() {
-	data, err := os.read_entire_file("input.txt", context.allocator)
-	if err != nil {
-		// could not read file
-		return
-	}
-	defer delete(data, context.allocator)
-
-	it := string(data)
+	contents := runner.read_input_file(context.temp_allocator)
 
 	occs := make(map[int]int)
 	defer delete(occs)
@@ -22,7 +15,7 @@ main :: proc() {
 	min_val := 1000
 	res := 1
 
-	for line in strings.split_lines_iterator(&it) {
+	for line in strings.split_lines_iterator(&contents) {
 		id, _ := strconv.parse_int(line, 10)
 		occs[id] += 1
 	}
