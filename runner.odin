@@ -27,7 +27,7 @@ run_solution :: proc(solution_file: string) -> (err: os.Error) {
 }
 
 read_input_file :: proc(allocator := context.temp_allocator, loc := #caller_location) -> string {
-	input_path := strings.concatenate({os.dir(loc.file_path), "/input.txt"}, allocator)
+	input_path := strings.concatenate({os.dir(loc.file_path), "/../input.txt"}, allocator)
 	defer delete(input_path, allocator)
 
 	data, err := os.read_entire_file(input_path, allocator)
@@ -55,7 +55,7 @@ main :: proc() {
 	part := os.args[3]
 
 	code_file := strings.concatenate(
-		[]string{"year", year, "/day", day, "/part", part, ".odin"},
+		[]string{"year", year, "/day", day, "/part", part, "/main.odin"},
 		context.temp_allocator,
 	)
 
