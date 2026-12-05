@@ -5,24 +5,39 @@ import "core:os"
 import "core:strings"
 import "core:time"
 
-
 run_solution :: proc(solution_file: string) -> (err: os.Error) {
-	r, w := os.pipe() or_return
-	defer os.close(r)
+	rout, wout := os.pipe() or_return
+	rerr, werr := os.pipe() or_return
+	defer os.close(rout)
+	defer os.close(rerr)
 
 	p: os.Process; {
-		defer os.close(w)
+		defer os.close(wout)
+		defer os.close(werr)
 
 		p = os.process_start(
-			{command = {"odin", "run", solution_file, "-file"}, stdout = w},
+			{command = {"odin", "run", solution_file, "-file"}, stdout = wout, stderr = werr},
 		) or_return
 	}
 
-	output := os.read_entire_file(r, context.temp_allocator) or_return
+	output := os.read_entire_file(rout, context.temp_allocator) or_return
+	error := os.read_entire_file(rerr, context.temp_allocator) or_return
 
-	_ = os.process_wait(p) or_return
+	state, wait_err := os.process_wait(p)
+	if wait_err != nil {
+		fmt.eprintfln("❌ Could not wait for child: %v", wait_err)
+		return wait_err
+	}
+
+	if !state.success {
+		fmt.eprintfln(
+			"❌ Child failed (exit code %d)",
+			state.exit_code,
+		)
+	}
 
 	fmt.print(string(output))
+	fmt.eprint(string(error))
 	return
 }
 
@@ -67,8 +82,9 @@ main :: proc() {
 	fmt.printfln("🎄 Running Year %s Day %s Part %s...", year, day, part)
 
 	start := time.tick_now()
-	if run_solution(code_file) != nil {
-		fmt.eprintln("❌ Failed to execution", code_file)
+	err := run_solution(code_file)
+	if err != nil {
+		fmt.eprintln("❌ Failed to execute", code_file)
 	}
 	elapsed := time.tick_since(start)
 	ns := time.duration_nanoseconds(elapsed)
